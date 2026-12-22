@@ -1,15 +1,17 @@
 pub mod ban;
 pub mod kick;
+pub mod purge;
 pub mod status;
 
 pub use ban::ban;
 pub use kick::kick;
+pub use purge::purge;
 
 use crate::{Context, Data};
 use poise::serenity_prelude as serenity;
 
 pub fn commands() -> Vec<poise::Command<Data, crate::Error>> {
-    vec![ban(), kick()]
+    vec![ban(), kick(), purge()]
 }
 
 pub(super) fn get_highest_role(

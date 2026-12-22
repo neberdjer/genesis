@@ -298,7 +298,7 @@ pub const COMMAND_GROUPS: &[Group] = &[
     },
     Group {
         title: "moderation",
-        note: "requires ban or kick permission",
+        note: "requires ban, kick, or manage messages permission",
         commands: &[
             Command {
                 usage: "/ban <user> [delete_days] [softban] [reason]",
@@ -307,6 +307,10 @@ pub const COMMAND_GROUPS: &[Group] = &[
             Command {
                 usage: "/kick <user> [reason]",
                 desc: "kick a user from the server",
+            },
+            Command {
+                usage: "/purge <amount> [user] [reason]",
+                desc: "bulk delete recent messages, optionally from one user",
             },
         ],
     },
@@ -326,6 +330,7 @@ pub const TOGGLEABLE_COMMANDS: &[&str] = &[
     "stats",
     "ban",
     "kick",
+    "purge",
 ];
 
 pub fn toggleable_commands() -> Vec<&'static str> {

@@ -31,6 +31,7 @@ Optional:
 ### Moderation
 - `/ban` - Ban a user from the server
 - `/kick` - Kick a user from the server
+- `/purge` - Bulk delete recent messages, optionally from one user
 - `/blacklist` - Manage user/server blacklists (owner only)
   - `/blacklist add` - Add user to blacklist
   - `/blacklist remove` - Remove user from blacklist

@@ -19,6 +19,9 @@ pub const INSTAGRAM_DOC_ID_POLL_SECONDS: u64 = 21_600;
 pub const INSTAGRAM_SESSION_POLL_SECONDS: u64 = 60;
 pub const INSTAGRAM_HEALTH_SHORTCODE: &str = "Dbqyg11kVWo";
 pub const REPLY_WATCH_SECONDS: u64 = 60;
+pub const PURGE_SCAN_LIMIT: usize = 500;
+pub const BULK_DELETE_MAX: usize = 100;
+pub const BULK_DELETE_MAX_AGE_SECONDS: i64 = 14 * 24 * 60 * 60 - 60;
 pub const FAILED_EMBED_REACTION: char = '❌';
 pub const DEFAULT_STATUS_TYPE: &str = "watching";
 pub const DEFAULT_STATUS_TEXT: &str = "you";
@@ -182,4 +185,5 @@ pub const TOGGLEABLE_COMMANDS: &[&str] = &[
     "stats",
     "ban",
     "kick",
+    "purge",
 ];
