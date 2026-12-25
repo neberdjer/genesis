@@ -89,6 +89,7 @@ impl serenity::EventHandler for Handler {
                         tokio::spawn(instagram_session_watch(ctx.clone()));
                     }
                     tokio::spawn(handlers::reminders::reminder_poller(ctx.clone()));
+                    tokio::spawn(handlers::auto_purge::auto_purge_poller(ctx.clone()));
                     tokio::spawn(register_commands_on_update(ctx.clone()));
                 }
             }

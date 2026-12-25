@@ -1,4 +1,5 @@
 use super::deny;
+use crate::handlers::shared;
 use crate::{Context, Error};
 use poise::serenity_prelude as serenity;
 
@@ -32,7 +33,7 @@ pub async fn delete(
 
     let target = match message {
         Some(input) => {
-            let Some(id) = parse_message_id(&input) else {
+            let Some(id) = shared::parse_message_id(&input) else {
                 return deny(ctx, "That doesn't look like a message id or link.").await;
             };
             let Ok(msg) = channel.message(ctx.serenity_context(), id).await else {
@@ -99,11 +100,6 @@ async fn latest_own_embed(
     recent.into_iter().find(|m| {
         m.author.id == bot_id && m.referenced_message.as_ref().map(|r| r.author.id) == Some(invoker)
     })
-}
-
-fn parse_message_id(input: &str) -> Option<serenity::MessageId> {
-    let last = input.trim().rsplit('/').next()?.trim();
-    last.parse::<u64>().ok().map(serenity::MessageId::new)
 }
 
 async fn original_author(

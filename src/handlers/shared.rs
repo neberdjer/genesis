@@ -1040,3 +1040,60 @@ pub async fn pre_check(
 
     true
 }
+
+pub fn parse_duration_secs(input: &str) -> Option<u64> {
+    let input = input.trim().to_ascii_lowercase();
+    if input.is_empty() {
+        return None;
+    }
+
+    if let Ok(minutes) = input.parse::<u64>() {
+        return minutes.checked_mul(60);
+    }
+
+    let mut total: u64 = 0;
+    let mut number = String::new();
+    for ch in input.chars() {
+        if ch.is_ascii_digit() {
+            number.push(ch);
+        } else {
+            if number.is_empty() {
+                return None;
+            }
+            let value: u64 = number.parse().ok()?;
+            number.clear();
+            let unit: u64 = match ch {
+                's' => 1,
+                'm' => 60,
+                'h' => 3600,
+                'd' => 86400,
+                'w' => 604800,
+                _ => return None,
+            };
+            total = total.checked_add(value.checked_mul(unit)?)?;
+        }
+    }
+
+    if !number.is_empty() || total == 0 {
+        return None;
+    }
+    Some(total)
+}
+
+pub fn format_duration_secs(seconds: u64) -> String {
+    const UNITS: &[(u64, &str)] = &[(86400, "d"), (3600, "h"), (60, "m"), (1, "s")];
+    let mut remaining = seconds;
+    let mut parts = Vec::new();
+    for (size, unit) in UNITS {
+        if remaining >= *size {
+            parts.push(format!("{}{}", remaining / size, unit));
+            remaining %= size;
+        }
+    }
+    parts.join("")
+}
+
+pub fn parse_message_id(input: &str) -> Option<serenity::MessageId> {
+    let last = input.trim().rsplit('/').next()?.trim();
+    last.parse::<u64>().ok().map(serenity::MessageId::new)
+}

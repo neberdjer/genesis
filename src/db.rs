@@ -835,6 +835,82 @@ pub async fn delete_reminders(pool: &PgPool, ids: &[i32]) -> Result<(), sqlx::Er
     Ok(())
 }
 
+#[derive(Debug, sqlx::FromRow)]
+pub struct AutoPurge {
+    pub id: i32,
+    pub guild_id: String,
+    pub channel_id: String,
+    pub interval_seconds: i64,
+    pub purge_type: Option<String>,
+    pub next_run: i64,
+}
+
+pub async fn upsert_auto_purge(
+    pool: &PgPool,
+    guild_id: &str,
+    channel_id: &str,
+    interval_seconds: i64,
+    purge_type: Option<&str>,
+    next_run: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        r#"
+        INSERT INTO auto_purges (guild_id, channel_id, interval_seconds, purge_type, next_run)
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (channel_id) DO UPDATE SET
+            interval_seconds = EXCLUDED.interval_seconds,
+            purge_type = EXCLUDED.purge_type,
+            next_run = EXCLUDED.next_run
+        "#,
+    )
+    .bind(guild_id)
+    .bind(channel_id)
+    .bind(interval_seconds)
+    .bind(purge_type)
+    .bind(next_run)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn list_auto_purges(
+    pool: &PgPool,
+    guild_id: &str,
+) -> Result<Vec<AutoPurge>, sqlx::Error> {
+    sqlx::query_as::<_, AutoPurge>(
+        "SELECT * FROM auto_purges WHERE guild_id = $1 ORDER BY next_run",
+    )
+    .bind(guild_id)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn delete_auto_purge(
+    pool: &PgPool,
+    guild_id: &str,
+    channel_id: &str,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query("DELETE FROM auto_purges WHERE guild_id = $1 AND channel_id = $2")
+        .bind(guild_id)
+        .bind(channel_id)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn claim_due_auto_purges(pool: &PgPool, now: i64) -> Result<Vec<AutoPurge>, sqlx::Error> {
+    sqlx::query_as::<_, AutoPurge>(
+        r#"
+        UPDATE auto_purges SET next_run = $1 + interval_seconds
+        WHERE next_run <= $1
+        RETURNING id, guild_id, channel_id, interval_seconds, purge_type, next_run
+        "#,
+    )
+    .bind(now)
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn get_meta(pool: &PgPool, key: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar::<_, String>("SELECT value FROM bot_meta WHERE key = $1")
         .bind(key)

@@ -46,45 +46,6 @@ impl<'a> poise::PopArgument<'a> for RestText {
     }
 }
 
-fn parse_duration_secs(input: &str) -> Option<u64> {
-    let input = input.trim().to_ascii_lowercase();
-    if input.is_empty() {
-        return None;
-    }
-
-    if let Ok(minutes) = input.parse::<u64>() {
-        return minutes.checked_mul(60);
-    }
-
-    let mut total: u64 = 0;
-    let mut number = String::new();
-    for ch in input.chars() {
-        if ch.is_ascii_digit() {
-            number.push(ch);
-        } else {
-            if number.is_empty() {
-                return None;
-            }
-            let value: u64 = number.parse().ok()?;
-            number.clear();
-            let unit: u64 = match ch {
-                's' => 1,
-                'm' => 60,
-                'h' => 3600,
-                'd' => 86400,
-                'w' => 604800,
-                _ => return None,
-            };
-            total = total.checked_add(value.checked_mul(unit)?)?;
-        }
-    }
-
-    if !number.is_empty() || total == 0 {
-        return None;
-    }
-    Some(total)
-}
-
 /// Manage reminders
 #[poise::command(
     slash_command,
@@ -132,7 +93,7 @@ pub async fn add(
         .await;
     }
 
-    let Some(seconds) = parse_duration_secs(&duration) else {
+    let Some(seconds) = shared::parse_duration_secs(&duration) else {
         return deny(
             ctx,
             "Invalid duration. Use a number of minutes or units like `10m`, `1h30m`, `2d`.",

@@ -60,6 +60,11 @@ pub const FEATURE_GROUPS: &[FeatureGroup] = &[
                 desc: "set reminders with durations like 10m or 2d and get pinged when they're due",
             },
             Feature {
+                icon: "clock",
+                title: "auto purge",
+                desc: "clear a channel on a schedule, optionally only bots, links, images, or other message types",
+            },
+            Feature {
                 icon: "user",
                 title: "works anywhere",
                 desc: "add genesis to your account and use its commands in any dm or group chat",
@@ -309,8 +314,28 @@ pub const COMMAND_GROUPS: &[Group] = &[
                 desc: "kick a user from the server",
             },
             Command {
-                usage: "/purge <amount> [user] [reason]",
-                desc: "bulk delete recent messages, optionally from one user",
+                usage: "/purge [amount] [from] [to] [type] [user] [contains] [within] [pinned] [reason]",
+                desc: "bulk delete recent messages, filtered by range, type (bots, humans, links, invites, embeds, images, attachments, mentions, text), user, text or age",
+            },
+            Command {
+                usage: "Purge from here",
+                desc: "right-click a message, Apps, Purge from here (deletes it and everything after it)",
+            },
+            Command {
+                usage: "Purge messages",
+                desc: "right-click a user, Apps, Purge messages (deletes their last 100 messages in the channel)",
+            },
+            Command {
+                usage: "/autopurge add <channel> <interval> [type]",
+                desc: "purge a channel on a schedule (e.g. every 6h), optionally only one type of message",
+            },
+            Command {
+                usage: "/autopurge list",
+                desc: "list this server's auto purges",
+            },
+            Command {
+                usage: "/autopurge remove <channel>",
+                desc: "stop purging a channel on a schedule",
             },
         ],
     },

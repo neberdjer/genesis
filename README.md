@@ -31,7 +31,13 @@ Optional:
 ### Moderation
 - `/ban` - Ban a user from the server
 - `/kick` - Kick a user from the server
-- `/purge` - Bulk delete recent messages, optionally from one user
+- `/purge` - Bulk delete recent messages, filtered by message range, type, user, text, or age
+- `Purge from here` - Right-click a message, Apps, to delete it and everything after it
+- `Purge messages` - Right-click a user, Apps, to delete their last 100 messages in the channel
+- `/autopurge` - Purge a channel on a schedule
+  - `/autopurge add` - Purge a channel every interval, optionally only one message type
+  - `/autopurge list` - List this server's auto purges
+  - `/autopurge remove` - Stop purging a channel
 - `/blacklist` - Manage user/server blacklists (owner only)
   - `/blacklist add` - Add user to blacklist
   - `/blacklist remove` - Remove user from blacklist

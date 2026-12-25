@@ -3,12 +3,14 @@ pub(crate) mod git_diff_handler;
 pub(crate) mod git_handler;
 pub(crate) mod instagram_handler;
 pub(crate) mod pagination;
+pub(crate) mod purge;
 pub(crate) mod reply_watch;
 pub(crate) mod shared;
 pub(crate) mod streamable_handler;
 pub(crate) mod tiktok_handler;
 pub(crate) mod twitter_handler;
 
+pub mod auto_purge;
 pub mod bsky;
 pub mod file_pages;
 pub mod git_diffs;
